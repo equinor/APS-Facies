@@ -1,8 +1,13 @@
 <template>
-  <floating-tooltip placement="bottom" trigger="hover">
-    <v-icon :color="color">
-      {{ vuetify.icons.aliases.help }}
-    </v-icon>
+  <floating-tooltip placement="bottom">
+    <v-btn
+      icon="$help"
+      variant="text"
+      size="small"
+      density="comfortable"
+      :color="color"
+      aria-label="Help"
+    />
     <template #popper>
       <slot />
     </template>
@@ -11,7 +16,7 @@
 
 <script setup lang="ts">
 import type { Color } from '@/utils/domain/facies/helpers/colors'
-import vuetify from '@/plugins/vuetify'
+
 type Props = {
   color?: Color
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vite-plus/test'
-import FmuUpdatableValue from '@/utils/domain/bases/fmuUpdatable'
+import FmuUpdatableValue, {
+  isFmuUpdatableValue,
+} from '@/utils/domain/bases/fmuUpdatable'
 
 describe('When making an FMU-updatable value', () => {
   it('Should have the same value as was passed', () => {
@@ -42,4 +44,21 @@ describe('When making an FMU-updatable value', () => {
     const fmuValue = new FmuUpdatableValue(value, updatable)
     expect(fmuValue.updatable).not.toBe(updatable)
   })
+})
+
+describe('When checking whether a value is FMU-updatable', () => {
+  it('Should accept an FMU-updatable value', () => {
+    expect(isFmuUpdatableValue(new FmuUpdatableValue(1))).toBe(true)
+  })
+
+  it('Should accept a plain object with a value, and its updatability', () => {
+    expect(isFmuUpdatableValue({ value: 1, updatable: false })).toBe(true)
+  })
+
+  it.each([1, null, undefined, { value: 1 }, { updatable: true }])(
+    'Should reject %o',
+    (value) => {
+      expect(isFmuUpdatableValue(value)).toBe(false)
+    },
+  )
 })

@@ -3,6 +3,7 @@
     :model-value="props.value.fraction"
     :append-icon="appendIcon"
     :disabled="disabled"
+    variant="outlined"
     @update:model-value="
       (fraction) => updateFactor(props.value, fraction as number)
     "

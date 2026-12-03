@@ -1,10 +1,5 @@
 <template>
-  <v-select
-    v-model="selected"
-    :items="faciesOptions"
-    :clearable="clearable"
-    variant="underlined"
-  />
+  <v-select v-model="selected" :items="faciesOptions" :clearable="clearable" />
 </template>
 
 <script setup lang="ts">

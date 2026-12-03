@@ -1,60 +1,72 @@
 <template>
-  <v-container class="column">
-    <v-row justify="center" align="end">
-      <v-col cols="6">
-        <split-direction :value="value" />
-      </v-col>
-      <v-col cols="6">
-        <numeric-field
-          v-model="splitInto"
-          :ranges="{ min: 2, max: Number.POSITIVE_INFINITY }"
-          enforce-ranges
-          label="Split into"
-          discrete
-        />
-      </v-col>
-    </v-row>
-    <v-row class="ma-1">
-      <v-row justify="center" align="center">
-        <wait-button
-          title="Split"
-          outlined
-          :disabled="!canSplit"
-          :tooltip-text="splitError"
-          @click="split"
-        />
-        <wait-button
-          title="Merge"
-          outlined
-          :disabled="!canMerge"
-          :tooltip-text="mergeError"
-          @click="merge"
-        />
-        <help-icon>
-          Click in the table below to split/merge for Level 2 / Level 3.<br />
-          When finished, add Facies with Proportion Fraction to the table.
-        </help-icon>
-      </v-row>
-    </v-row>
-    <v-row justify="center" no-gutters>
-      <cubic-topology-specification
-        v-if="value.backgroundPolygons.length > 0"
-        v-model="selected as CubicPolygon[]"
-        :rule="value"
-      />
-    </v-row>
-  </v-container>
+  <div class="d-flex flex-column ga-3">
+    <div class="d-flex flex-column ga-2">
+      <split-direction :value="value" />
+      <labeled-field label="Split into" position="start" fixed-width>
+        <template #default="{ fieldAttrs }">
+          <numeric-field
+            v-bind="fieldAttrs"
+            v-model="splitInto"
+            :ranges="{ min: 2, max: Number.POSITIVE_INFINITY }"
+            label=""
+            variant="outlined"
+            enforce-ranges
+            discrete
+          />
+        </template>
+      </labeled-field>
+    </div>
+    <div class="d-flex align-center justify-center ga-3">
+      <hover-helper v-slot="{ isHovering }">
+        <floating-tooltip
+          :shown="isHovering"
+          :disabled="canSplit"
+          placement="bottom"
+        >
+          <action-button :disabled="!canSplit" @click="split">
+            Split
+          </action-button>
+          <template #popper>{{ splitError }}</template>
+        </floating-tooltip>
+      </hover-helper>
+      <hover-helper v-slot="{ isHovering }">
+        <floating-tooltip
+          :shown="isHovering"
+          :disabled="canMerge"
+          placement="bottom"
+        >
+          <action-button :disabled="!canMerge" @click="merge">
+            Merge
+          </action-button>
+          <template #popper>{{ mergeError }}</template>
+        </floating-tooltip>
+      </hover-helper>
+      <help-icon>
+        Click in the figure below to select the polygons to split, or merge (up
+        to {{ maxLevel }} levels).<br />
+        When finished, assign facies to the polygons in the table below it.
+      </help-icon>
+    </div>
+    <cubic-topology-specification
+      v-if="value.backgroundPolygons.length > 0"
+      v-model="selected as CubicPolygon[]"
+      :rule="value"
+      class="align-self-center"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { DEFAULT_CUBIC_LEVELS } from '@/config'
 import { getId } from '@/utils'
 
+import ActionButton from '@/components/baseComponents/ActionButton.vue'
 import HelpIcon from '@/components/baseComponents/HelpIcon.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 import SplitDirection from '@/components/specification/TruncationRule/Cubic/table/specification/splitDirection.vue'
 import CubicTopologySpecification from '@/components/specification/TruncationRule/Cubic/table/specification/specification.vue'
 import NumericField from '@/components/selection/NumericField.vue'
-import WaitButton from '@/components/baseComponents/WaitButton.vue'
+import HoverHelper from '@/components/selection/dropdown/HoverHelper.vue'
 
 import type { Cubic, CubicPolygon } from '@/utils/domain'
 import { ref, computed } from 'vue'

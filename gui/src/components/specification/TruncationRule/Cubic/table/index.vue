@@ -1,12 +1,8 @@
 <template>
-  <v-row justify="center" align="center" no-gutters>
-    <v-col cols="12">
-      <cubic-truncation-rule-specification :value="value" />
-    </v-col>
-    <v-col cols="12">
-      <cubic-facies-selection v-if="value.root" :value="value" />
-    </v-col>
-  </v-row>
+  <div class="d-flex flex-column ga-3">
+    <cubic-truncation-rule-specification :value="value" />
+    <cubic-facies-selection v-if="value.root" :value="value" />
+  </div>
 </template>
 
 <script setup lang="ts">

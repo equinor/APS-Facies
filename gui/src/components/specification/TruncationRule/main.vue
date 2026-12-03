@@ -1,16 +1,16 @@
 <template>
-  <h3>Alpha selection</h3>
-  <alpha-fields :value="props.value" :min-fields="minFields" />
-  <h3>Truncation rule specification background facies</h3>
-  <v-row no-gutters>
-    <v-col>
-      <v-row no-gutters>
-        <v-col>
-          <component :is="props.table" :value="value" />
-        </v-col>
-      </v-row>
-    </v-col>
-  </v-row>
+  <div class="d-flex flex-column ga-3">
+    <section class="d-flex flex-column ga-2">
+      <subsection-title>Alpha selection</subsection-title>
+      <alpha-fields :value="props.value" :min-fields="minFields" />
+    </section>
+    <section class="d-flex flex-column ga-2">
+      <subsection-title>
+        Truncation rule specification background facies
+      </subsection-title>
+      <component :is="props.table" :value="value" />
+    </section>
+  </div>
 </template>
 
 <script
@@ -24,6 +24,7 @@
   "
 >
 import AlphaFields from '@/components/specification/TruncationRule/AlphaFields.vue'
+import SubsectionTitle from '@/components/baseComponents/headings/SubsectionTitle.vue'
 
 import type { TruncationRule } from '@/utils/domain/truncationRule'
 import { computed } from 'vue'

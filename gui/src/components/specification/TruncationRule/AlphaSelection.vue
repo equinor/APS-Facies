@@ -1,11 +1,5 @@
 <template>
-  <v-select v-model="selected" :items="fields" clearable variant="underlined">
-    <template v-if="channel" #label>
-      <span
-        >α<sub>{{ channel }}</sub></span
-      >
-    </template>
-  </v-select>
+  <v-select v-model="selected" :items="fields" clearable />
 </template>
 
 <script

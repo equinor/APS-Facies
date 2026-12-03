@@ -1,36 +1,63 @@
 <template>
-  <base-table :headers="headers" :items="polygons" @input.stop>
-    <template #item="{ item: polygon }">
+  <table class="settings-table w-100 text-body-2">
+    <thead class="text-no-wrap">
       <tr>
-        <td class="text-left">
+        <th scope="col" class="settings-table__narrow">Polygon</th>
+        <th scope="col">Facies</th>
+        <th scope="col">Slant factor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="polygon in polygons" :key="polygon.id">
+        <th scope="row" class="settings-table__narrow font-weight-regular">
           {{ polygon.name }}
-        </td>
-        <td class="text-left">
-          <facies-specification
-            :value="polygon"
-            :rule="value"
-            :disable="isFaciesUsed(polygon)"
-            clearable
-          />
-        </td>
+        </th>
         <td>
-          <fraction-field
-            v-if="!!polygon.slantFactor"
-            :model-value="polygon.slantFactor"
-            fmu-updatable
-            @update:model-value="(factor) => updateFactor(polygon, factor)"
-          />
-          <slot v-else />
+          <labeled-field :label="`Facies of ${polygon.name}`" hide-label>
+            <template #default="{ fieldAttrs }">
+              <facies-specification
+                v-bind="fieldAttrs"
+                :value="polygon"
+                :rule="value"
+                :disable="isFaciesUsed(polygon)"
+                clearable
+              />
+            </template>
+          </labeled-field>
+        </td>
+        <td class="settings-table__numeric">
+          <div v-if="!!polygon.slantFactor" class="d-flex align-center ga-1">
+            <fmu-updatable-toggle
+              :model-value="polygon.slantFactor"
+              :label="`Slant factor of ${polygon.name}`"
+              @update:model-value="(factor) => updateFactor(polygon, factor)"
+            />
+            <labeled-field
+              :label="`Slant factor of ${polygon.name}`"
+              hide-label
+              class="slant-factor flex-grow-1"
+            >
+              <template #default="{ fieldAttrs }">
+                <fraction-field
+                  v-bind="fieldAttrs"
+                  :model-value="polygon.slantFactor"
+                  variant="outlined"
+                  @update:model-value="(factor) => updateFactor(polygon, factor)"
+                />
+              </template>
+            </labeled-field>
+          </div>
         </td>
       </tr>
-    </template>
-  </base-table>
+    </tbody>
+  </table>
 </template>
 
 <script setup lang="ts">
 import FractionField from '@/components/selection/FractionField.vue'
+import FmuUpdatableToggle from '@/components/selection/FmuUpdatableToggle.vue'
 import FaciesSpecification from '@/components/specification/Facies/index.vue'
-import BaseTable from '@/components/baseComponents/BaseTable.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 
 import type { Bayfill, BayfillPolygon, Facies } from '@/utils/domain'
 import { computed } from 'vue'
@@ -41,11 +68,6 @@ import { requireSlantFactor } from '@/utils/domain/polygon/bayfill'
 const props = defineProps<{ value: Bayfill }>()
 
 const polygons = computed(() => props.value?.backgroundPolygons ?? [])
-const headers = [
-  { text: 'Polygon', value: 'name' },
-  { text: 'Facies', value: 'facies' },
-  { text: 'Slant Factor', value: 'factor' },
-]
 
 function isFaciesUsed(polygon: BayfillPolygon): (facies: Facies) => boolean {
   const otherPolygons = props.value.backgroundPolygons.filter(
@@ -67,3 +89,10 @@ function updateFactor(
   }
 }
 </script>
+
+<style lang="scss" scoped>
+// Room for the value, also next to the checkbox for FMU in a narrow window
+.slant-factor {
+  min-width: 3.5rem;
+}
+</style>
