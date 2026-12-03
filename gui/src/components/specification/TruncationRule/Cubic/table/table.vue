@@ -1,43 +1,57 @@
 <template>
-  <base-table :headers="headers" :items="polygons" must-sort>
-    <template #item="{ item }: { item: CubicPolygon }">
-      <tr>
-        <td v-for="index in value.levels" :key="index">
-          {{
-            item.atLevel === index ? item.level.slice(0, index).join('.') : ''
-          }}
+  <table class="settings-table w-100 text-body-2">
+    <tbody>
+      <tr v-for="polygon in polygons" :key="polygon.id">
+        <th scope="row" class="settings-table__narrow font-weight-regular">
+          {{ levelName(polygon) }}
+        </th>
+        <td class="facies-column">
+          <labeled-field
+            :label="`Facies of polygon ${levelName(polygon)}`"
+            hide-label
+          >
+            <template #default="{ fieldAttrs }">
+              <background-facies-specification
+                v-bind="fieldAttrs"
+                :value="polygon"
+                :rule="value"
+              />
+            </template>
+          </labeled-field>
         </td>
-        <td>
-          <background-facies-specification :value="item" :rule="value" />
-        </td>
-        <td v-if="hasMultipleFaciesSpecified">
-          <polygon-fraction-field :value="item" :rule="value as Cubic" />
+        <!-- Always present, so the facies column keeps its width -->
+        <td class="settings-table__numeric">
+          <labeled-field
+            v-if="hasMultipleFaciesSpecified"
+            v-tooltip.bottom="PROBABILITY_FRACTION_HELP"
+            :label="`Probability fraction of polygon ${levelName(polygon)}`"
+            hide-label
+            class="fraction-field ml-auto"
+          >
+            <template #default="{ fieldAttrs }">
+              <polygon-fraction-field
+                v-bind="fieldAttrs"
+                :value="polygon"
+                :rule="value"
+              />
+            </template>
+          </labeled-field>
         </td>
       </tr>
-    </template>
-  </base-table>
+    </tbody>
+  </table>
 </template>
 
 <script setup lang="ts">
-import BaseTable from '@/components/baseComponents/BaseTable.vue'
-
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 import BackgroundFaciesSpecification from '@/components/specification/Facies/background.vue'
 import PolygonFractionField from '@/components/selection/PolygonFractionField.vue'
+import { PROBABILITY_FRACTION_HELP } from '@/components/specification/TruncationRule/helpTexts'
 
 import type { CubicPolygon } from '@/utils/domain'
-import { hasFaciesSpecifiedForMultiplePolygons } from '@/utils/queries'
-
 import type Cubic from '@/utils/domain/truncationRule/cubic'
+import { hasFaciesSpecifiedForMultiplePolygons } from '@/utils/queries'
 import { computed } from 'vue'
-
-function makeLevelsHeader(levels: number): { text: string; value: string }[] {
-  return [...new Array(levels)].map((_, index) => {
-    return {
-      text: `Level ${index + 1}`,
-      value: 'level',
-    }
-  })
-}
 
 const props = defineProps<{ value: Cubic }>()
 
@@ -46,20 +60,17 @@ const hasMultipleFaciesSpecified = computed(() =>
   hasFaciesSpecifiedForMultiplePolygons(polygons.value),
 )
 
-const headers = [
-  ...makeLevelsHeader(props.value.levels),
-  {
-    text: 'Facies',
-    value: 'facies',
-  },
-  ...(hasMultipleFaciesSpecified.value
-    ? [
-        {
-          text: 'Probability Fraction',
-          value: 'fraction',
-          help: 'The fraction of the facies probability assigned to the individual polygon',
-        },
-      ]
-    : []),
-]
+function levelName(polygon: CubicPolygon): string {
+  return polygon.level.filter((level) => level !== 0).join('.')
+}
 </script>
+
+<style lang="scss" scoped>
+.facies-column {
+  width: var(--settings-field-width);
+}
+
+.fraction-field {
+  width: 6.5rem;
+}
+</style>

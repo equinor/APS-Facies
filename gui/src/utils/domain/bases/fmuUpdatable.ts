@@ -9,6 +9,15 @@ export type MaybeFmuUpdatable<T extends number = number> = FmuUpdatable<T> | T
 
 export type FmuUpdatableSerialization = FmuUpdatable
 
+export function isFmuUpdatableValue(value: unknown): value is FmuUpdatable {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'value' in value &&
+    'updatable' in value
+  )
+}
+
 export default class FmuUpdatableValue<
   T extends number = number,
 > implements FmuUpdatable {

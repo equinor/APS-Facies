@@ -1,5 +1,5 @@
 <template>
-  <table class="probability-table w-100 text-body-2">
+  <table class="settings-table probability-table w-100 text-body-2">
     <thead class="text-no-wrap">
       <tr>
         <th scope="col">Facies</th>
@@ -32,7 +32,7 @@
             </template>
           </labeled-field>
         </td>
-        <td>
+        <td class="settings-table__numeric">
           <labeled-field
             :label="`${probabilityHeading} for ${facies.alias}`"
             hide-label
@@ -110,24 +110,9 @@ const probabilityHeading = computed(() =>
 <style lang="scss" scoped>
 .probability-table {
   table-layout: fixed;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 0.25rem 0;
-    text-align: start;
-  }
-
-  tr > * + * {
-    padding-left: 0.625rem;
-  }
-
-  td:last-child :deep(input) {
-    text-align: end;
-  }
 
   .probability-table__value {
-    width: 9.5rem;
+    width: var(--settings-field-width);
   }
 }
 </style>

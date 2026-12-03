@@ -1,14 +1,27 @@
 <template>
-  <v-row align="center" justify="center" no-gutters>
-    <v-col v-for="item in alphas" :key="item.channel" class="pa-0">
-      <alpha-selection
-        :channel="item.channel"
-        :value="item.selected"
-        :rule="value as RULE"
-        @input="(val: ID | null) => update(item, val)"
-      />
-    </v-col>
-  </v-row>
+  <div class="d-flex flex-column ga-2">
+    <labeled-field
+      v-for="item in alphas"
+      :key="item.channel"
+      position="start"
+      fixed-width
+    >
+      <template #label>
+        <span
+          >α<sub>{{ item.channel }}</sub></span
+        >
+      </template>
+      <template #default="{ fieldAttrs }">
+        <alpha-selection
+          v-bind="fieldAttrs"
+          :channel="item.channel"
+          :value="item.selected"
+          :rule="value as RULE"
+          @input="(val: ID | null) => update(item, val)"
+        />
+      </template>
+    </labeled-field>
+  </div>
 </template>
 
 <script
@@ -31,6 +44,7 @@ import type {
 import type { GaussianRandomField } from '@/utils/domain'
 
 import AlphaSelection from './AlphaSelection.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 import { computed } from 'vue'
 import { useTruncationRuleStore } from '@/stores/truncation-rules'
 import { useGaussianRandomFieldStore } from '@/stores/gaussian-random-fields'

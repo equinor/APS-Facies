@@ -9,7 +9,6 @@
       label="Use cubes"
       density="compact"
       hide-details
-      class="use-cubes"
     />
     <action-button
       v-if="useProbabilityCubes"
@@ -100,9 +99,3 @@ function normalize() {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.use-cubes :deep(.v-label) {
-  padding-left: 0.5rem;
-}
-</style>

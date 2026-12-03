@@ -1,51 +1,52 @@
 <template>
-  <v-row no-gutters class="truncation-rule-header">
-    <v-col>
-      <v-select
-        ref="chooseTruncationRuleType"
-        v-model="type"
-        :items="truncationRules"
-        label="Rule"
-        item-props
-        variant="underlined"
-      />
-    </v-col>
-    <v-col>
-      <v-combobox
-        ref="chooseTruncationRuleTemplate"
-        :model-value="preset.template"
-        :items="templates"
-        :disabled="!type"
-        label="Template"
-        variant="underlined"
-        @update:model-value="
-          (value: string | RuleName) => {
-            // value will always be the object from :items
-            // ref https://vuetifyjs.com/en/components/combobox/#caveats
-            // however, the typing insists that @update:model-value gives a string
-            rulePresetStore.change(
-              type,
-              typeof value === 'string' ? value : value.title,
-            )
-          }
-        "
-      >
-        <template #item="{ item, props }">
-          <truncation-rule-preview
-            v-bind="props"
-            :value="item.title"
-            :type="type!"
-            :disabled="item.props.disabled"
-            :overlay="item.props.overlay"
-          />
-        </template>
-      </v-combobox>
-    </v-col>
-  </v-row>
+  <div class="d-flex flex-column ga-2">
+    <labeled-field label="Rule" position="start" fixed-width>
+      <template #default="{ fieldAttrs }">
+        <v-select
+          v-bind="fieldAttrs"
+          v-model="type"
+          :items="truncationRules"
+          item-props
+        />
+      </template>
+    </labeled-field>
+    <labeled-field label="Template" position="start" fixed-width>
+      <template #default="{ fieldAttrs }">
+        <v-combobox
+          v-bind="fieldAttrs"
+          :model-value="preset.template"
+          :items="templates"
+          :disabled="!type"
+          @update:model-value="
+            (value: string | RuleName) => {
+              // value will always be the object from :items
+              // ref https://vuetifyjs.com/en/components/combobox/#caveats
+              // however, the typing insists that @update:model-value gives a string
+              rulePresetStore.change(
+                type,
+                typeof value === 'string' ? value : value.title,
+              )
+            }
+          "
+        >
+          <template #item="{ item, props }">
+            <truncation-rule-preview
+              v-bind="props"
+              :value="item.title"
+              :type="type!"
+              :disabled="item.props.disabled"
+              :overlay="item.props.overlay"
+            />
+          </template>
+        </v-combobox>
+      </template>
+    </labeled-field>
+  </div>
 </template>
 
 <script setup lang="ts">
 import TruncationRulePreview from './TruncationRulePreview.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 
 import { computed } from 'vue'
 import { type RuleName, useTruncationRuleStore } from '@/stores/truncation-rules'

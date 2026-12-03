@@ -3,7 +3,6 @@
     :model-value="selected"
     :items="facies"
     multiple
-    variant="underlined"
     @update:model-value="(e: Facies[]) => update(e)"
   />
 </template>
@@ -25,9 +24,8 @@ import type {
   PolygonSerialization,
   PolygonSpecification,
 } from '@/utils/domain/polygon/base'
-import type { ID } from '@/utils/domain/types'
-import type OverlayPolygon from '@/utils/domain/polygon/overlay'
 import type OverlayTruncationRule from '@/utils/domain/truncationRule/overlay'
+import type { OverlayGroup } from '@/components/specification/TruncationRule/Overlay/types'
 
 import type { ListItem } from '@/utils/typing'
 import { computed } from 'vue'
@@ -43,7 +41,7 @@ function isFaciesSelected(
 }
 
 type Props = {
-  value: { id: ID; polygons: OverlayPolygon[] }
+  value: OverlayGroup
   rule: RULE
 }
 const props = defineProps<Props>()

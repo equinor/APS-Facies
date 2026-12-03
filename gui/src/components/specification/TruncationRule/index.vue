@@ -1,40 +1,29 @@
 <template>
-  <truncation-header />
-  <div v-if="rule">
-    <v-row no-gutters>
-      <v-col v-if="notBayfill" cols="12">
-        <hover-helper v-slot="{ isHovering }">
-          <floating-tooltip
-            :shown="isHovering"
-            :disabled="canUseOverlay"
-            placement="bottom"
-            trigger="hover"
-          >
-            <v-checkbox
-              v-model="useOverlay"
-              :disabled="!canUseOverlay"
-              class="tooltip-target"
-              label="Include Overlay Facies"
-            />
-            <template #popper>{{ useOverlayTooltip }}</template>
-          </floating-tooltip>
-        </hover-helper>
-      </v-col>
-    </v-row>
-    <v-row no-gutters>
-      <v-col cols="12">
-        <component
-          :is="truncationRuleComponent"
-          v-if="truncationRuleComponent && rule"
-          :value="rule"
-        />
-      </v-col>
-    </v-row>
-    <v-row v-if="useOverlay" no-gutters>
-      <v-col cols="12">
-        <overlay-facies :value="rule as InstantiatedOverlayTruncationRule" />
-      </v-col>
-    </v-row>
+  <div class="d-flex flex-column ga-3 px-2 pb-2">
+    <truncation-header />
+    <template v-if="rule">
+      <hover-helper v-if="notBayfill" v-slot="{ isHovering }">
+        <floating-tooltip
+          :shown="isHovering"
+          :disabled="canUseOverlay"
+          placement="bottom"
+        >
+          <v-checkbox
+            v-model="useOverlay"
+            :disabled="!canUseOverlay"
+            label="Include overlay facies"
+            density="compact"
+            hide-details
+          />
+          <template #popper>{{ useOverlayTooltip }}</template>
+        </floating-tooltip>
+      </hover-helper>
+      <component
+        :is="truncationRuleComponent"
+        v-if="truncationRuleComponent"
+        :value="rule"
+      />
+    </template>
   </div>
 </template>
 
@@ -43,10 +32,9 @@ import BayfillSpecification from '@/components/specification/TruncationRule/Bayf
 import NonCubicSpecification from '@/components/specification/TruncationRule/NonCubic/index.vue'
 import CubicSpecification from '@/components/specification/TruncationRule/Cubic/index.vue'
 import TruncationHeader from '@/components/specification/TruncationRule/header.vue'
-import OverlayFacies from '@/components/specification/TruncationRule/Overlay/index.vue'
 import HoverHelper from '@/components/selection/dropdown/HoverHelper.vue'
 
-import { Bayfill, type InstantiatedOverlayTruncationRule } from '@/utils/domain'
+import { Bayfill } from '@/utils/domain'
 import type { Optional } from '@/utils/typing'
 import type { TruncationRuleType } from '@/utils/domain/truncationRule/base'
 import { computed } from 'vue'

@@ -2,6 +2,11 @@ $color-pack: true;
 
 $font-family: 'Roboto', 'Avenir', Helvetica, Arial, sans-serif;
 
+:root {
+  // Width of a field placed to the right of its label in the settings panels
+  --settings-field-width: 9.5rem;
+}
+
 .dense {
   padding: 0;
 }
@@ -20,6 +25,35 @@ $font-family: 'Roboto', 'Avenir', Helvetica, Arial, sans-serif;
   .row {
     margin-right: 0;
     margin-left: 0;
+  }
+}
+
+// Compact checkboxes sit too close to their label with Font Awesome glyphs
+.v-checkbox .v-selection-control--density-compact .v-label {
+  padding-left: 0.5rem;
+}
+
+.settings-table {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.25rem 0;
+    text-align: start;
+  }
+
+  tr > * + * {
+    padding-left: 0.625rem;
+  }
+
+  &__numeric input {
+    text-align: end;
+  }
+
+  // Columns of short labels, such that the fields get the remaining width
+  &__narrow {
+    width: 1%;
+    white-space: nowrap;
   }
 }
 

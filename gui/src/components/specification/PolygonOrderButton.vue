@@ -1,5 +1,5 @@
 <template>
-  <floating-tooltip>
+  <floating-tooltip placement="bottom">
     <v-btn
       :disabled="disabled"
       :aria-label="help"
