@@ -62,7 +62,11 @@ const invalid = ref<Invalid>({
 
 const propertyType = 'range'
 
-watch(invalid, ({ vertical, perpendicular, main }) => {
-  emit('update:error', vertical || perpendicular || main)
-})
+watch(
+  invalid,
+  ({ vertical, perpendicular, main }) => {
+    emit('update:error', vertical || perpendicular || main)
+  },
+  { deep: true },
+)
 </script>

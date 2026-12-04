@@ -40,15 +40,16 @@ const validators = {
 const v = useVuelidate(validators, { fieldName })
 useInvalidation(v)
 
-const errors = computed(() => {
-  if (!v.value.fieldName) return []
-
-  const errors: string[] = []
-  if (!v.value.fieldName.$dirty) return errors
-  if (!v.value.fieldName.required) errors.push('Is required')
-  if (!v.value.fieldName.isUnique) errors.push('Must be unique')
-  return errors
-})
+const errorMessages: Record<string, string> = {
+  required: 'Is required',
+  isUnique: 'Must be unique',
+}
+// '$errors' is empty until the field has been touched
+const errors = computed<string[]>(() =>
+  v.value.fieldName.$errors.map(
+    (error) => errorMessages[error.$validator] ?? (error.$message as string),
+  ),
+)
 
 watch(fieldName, (value: Optional<string>) => {
   if (value && v.value.fieldName && !v.value.fieldName.$invalid) {
