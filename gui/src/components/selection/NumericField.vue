@@ -57,7 +57,7 @@ import { hasOwnProperty } from '@/utils/helpers'
 
 import type { FmuUpdatable } from '@/utils/domain/bases/fmuUpdatable'
 import FmuUpdatableValue from '@/utils/domain/bases/fmuUpdatable'
-import { computed, ref, watch, onMounted } from 'vue'
+import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import type { ValidationRule } from '@vuelidate/core'
 import useVuelidate from '@vuelidate/core'
 import { VTextField } from 'vuetify/lib/components/index.js'
@@ -338,6 +338,8 @@ function updateValue(event: Exclude<InternalValue, null> | InputEvent): void {
   } else {
     fieldValue.value = numericValue
   }
+  // An emptied, required field keeps its value, rather than becoming 0
+  if (numericValue === null && !props.optional) return
   emitChange(numericValue)
 }
 
@@ -393,4 +395,7 @@ watch(props, (value: Props) => {
 watch(errors, () => {
   emit('update:error', errors.value.length > 0)
 })
+
+// A field that is hidden while invalid must not keep its parent invalid
+onBeforeUnmount(() => emit('update:error', false))
 </script>

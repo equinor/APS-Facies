@@ -20,7 +20,7 @@ import type { StackingDirectionType } from '@/utils/domain/gaussianRandomField/t
 
 import StackingAngle from './StackingAngle.vue'
 import ItemSelection from '@/components/selection/dropdown/ItemSelection.vue'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { useConstantsOptionsStackingStore } from '@/stores/constants/options'
 
 interface Invalid {
@@ -53,4 +53,7 @@ watch(
   ({ angle, type }: Invalid) => emit('update:error', angle || type),
   { deep: true },
 )
+
+// A field that is hidden while invalid must not keep its parent invalid
+onBeforeUnmount(() => emit('update:error', false))
 </script>
