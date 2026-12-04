@@ -17,6 +17,7 @@ type PanelStructure = {
   settings: {
     faciesProbability: boolean
     truncationRule: boolean
+    overlayFacies: boolean
     gaussianRandomFields: boolean
     individualGaussianRandomFields: number[]
   }
@@ -38,6 +39,7 @@ export const usePanelStore = defineStore('panels', () => {
     settings: {
       faciesProbability: false,
       truncationRule: false,
+      overlayFacies: false,
       gaussianRandomFields: false,
       individualGaussianRandomFields: [],
     },
@@ -53,6 +55,7 @@ export const usePanelStore = defineStore('panels', () => {
     panels.preview.crossPlots = false
     panels.settings.faciesProbability = false
     panels.settings.truncationRule = false
+    panels.settings.overlayFacies = false
     panels.settings.gaussianRandomFields = false
     panels.settings.individualGaussianRandomFields = []
   }

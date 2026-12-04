@@ -39,7 +39,7 @@ function makeCustomIcons(): Partial<IconAliases> {
     clipboardSuccess: 'fas fa-clipboard-check',
     copy: 'far fa-clone',
     createdByUser: 'fas fa-user',
-    down: 'fas fa-angle-down',
+    down: 'fas fa-arrow-down',
     externalLink: 'fas fa-external-link-alt',
     folder: 'far fa-folder',
     folderOpen: 'far fa-folder-open',
@@ -55,7 +55,7 @@ function makeCustomIcons(): Partial<IconAliases> {
     remove: 'far fa-trash-alt',
     search: 'fas fa-search',
     settings: 'fas fa-cogs',
-    up: 'fas fa-angle-up',
+    up: 'fas fa-arrow-up',
   }
   for (const iconKey of Object.keys(customIcons)) {
     customIcons[`${iconKey}Spinner`] = customIcons[iconKey] + ' fa-spin'
