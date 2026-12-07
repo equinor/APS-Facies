@@ -40,7 +40,7 @@
 import type { GaussianRandomField } from '@/utils/domain'
 import type { OriginType } from '@/utils/domain/gaussianRandomField/trend'
 import OriginCoordinate from './Coordinate.vue'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { useConstantsOptionsOriginStore } from '@/stores/constants/options'
 
 const OriginX = OriginCoordinate
@@ -75,7 +75,13 @@ const originType = computed({
   set: (value: OriginType) => (props.value.trend.origin.type = value),
 })
 
-watch(invalid, ({ x, y, z }: Invalid) =>
-  emit('update:error', x || y || (!isEllipticCone.value && z)),
+watch(
+  invalid,
+  ({ x, y, z }: Invalid) =>
+    emit('update:error', x || y || (!isEllipticCone.value && z)),
+  { deep: true },
 )
+
+// A field that is hidden while invalid must not keep its parent invalid
+onBeforeUnmount(() => emit('update:error', false))
 </script>

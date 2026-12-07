@@ -179,7 +179,12 @@ function updateInvalid(type: keyof Invalid, value: boolean): void {
   invalid.value[type] = value
 }
 
-watch(isValid, async (value: boolean) => {
-  props.value.valid = value
-})
+// Immediate, so a recreated card overwrites the validity left by the previous one
+watch(
+  isValid,
+  async (value: boolean) => {
+    props.value.valid = value
+  },
+  { immediate: true },
+)
 </script>

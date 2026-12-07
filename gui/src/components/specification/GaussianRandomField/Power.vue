@@ -6,6 +6,7 @@
     value-type="power"
     label="Power"
     unit=""
+    enforce-ranges
     @update:error="(e: boolean) => emit('update:error', e)"
   />
 </template>

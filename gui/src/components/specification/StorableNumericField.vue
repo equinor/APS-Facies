@@ -19,6 +19,7 @@
 import type { MinMax } from '@/api/types'
 import type { Optional } from '@/utils/typing'
 import type { GaussianRandomField } from '@/utils/domain'
+import type { MaybeFmuUpdatable } from '@/utils/domain/bases/fmuUpdatable'
 import type Trend from '@/utils/domain/gaussianRandomField/trend'
 import type Variogram from '@/utils/domain/gaussianRandomField/variogram'
 
@@ -46,7 +47,7 @@ type TrendProps<T extends Trend = Trend> = {
 type VariogramProps<T extends Variogram = Variogram> = {
   trend?: false
   propertyType: keyof T
-  subPropertyType?: keyof T[keyof T]
+  subPropertyType?: keyof T[keyof T] | string
 }
 
 type Props = (TrendProps | VariogramProps) & {
@@ -86,14 +87,16 @@ const field = computed(() => props.value[variogramOrTrend.value])
 
 // #257: Move all this logic outside this form input component.
 // This belongs in gui/src/components/specification/GaussianRandomField/index.vue
-const propertyValue = computed({
+// 'getValue' is typed as any property of a variogram, or trend, but those
+// edited through this component are always (possibly FMU-updatable) numbers
+const propertyValue = computed<MaybeFmuUpdatable | null>({
   get: () =>
     getValue(
       field.value,
       props.propertyType as keyof typeof field.value,
       // @ts-expect-error: Should work as expected
       props.subPropertyType,
-    ),
+    ) as unknown as MaybeFmuUpdatable | null,
   set: (value) =>
     fieldStore.setProperty(
       props.value,
