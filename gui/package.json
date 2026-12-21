@@ -52,7 +52,7 @@
     "improved-yarn-audit": "^3.0.4",
     "lint-staged": "^15.2.4",
     "sass": "^1.105.0",
-    "terser": "^5.51.2",
+    "terser": "^5.51.3",
     "ts-custom-error": "^3.3.1",
     "typescript": "^5.9.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.3.0",
