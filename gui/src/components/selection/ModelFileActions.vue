@@ -1,18 +1,16 @@
 <template>
-  <div class="d-flex flex-column ga-2">
+  <div class="d-flex ga-3">
     <action-button
       v-tooltip.bottom="'Import an existing model file'"
-      block
       @click="importModelFile"
     >
-      Import Model File
+      Import model
     </action-button>
     <action-button
       v-tooltip.bottom="'Export the current specification as a model file'"
-      block
       @click="exportModelFile"
     >
-      Export Model File
+      Export model
     </action-button>
     <export-dialog ref="exportDialog" />
   </div>

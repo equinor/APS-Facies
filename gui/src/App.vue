@@ -1,6 +1,6 @@
 <template>
   <v-app id="app">
-    <v-app-bar flat color="#ffffff">
+    <v-app-bar flat border="b" color="#ffffff">
       <v-col class="column">
         <the-tool-bar />
       </v-col>

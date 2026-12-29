@@ -1,7 +1,7 @@
 <template>
   <div>
     <header
-      class="settings-header position-sticky top-0 bg-surface d-flex align-center pa-2"
+      class="settings-header position-sticky top-0 bg-surface d-flex align-center px-2 py-4"
     >
       <section-title>{{ title }}</section-title>
     </header>
@@ -152,5 +152,8 @@ watch(
 .settings-header {
   z-index: 2;
   border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+  // Same as 'v-expansion-panel-title', so the header lines up with 'General'
+  font-size: 0.9375rem;
+  line-height: 1;
 }
 </style>
