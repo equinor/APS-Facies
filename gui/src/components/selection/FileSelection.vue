@@ -90,9 +90,7 @@ const errors = computed(() => {
   return errors
 })
 
-const icon = computed(
-  () => `$vuetify.icons.values.${open.value ? 'openFolder' : 'folder'}`,
-)
+const icon = computed(() => (open.value ? '$openFolder' : '$folder'))
 
 async function choosePath(): Promise<void> {
   open.value = true

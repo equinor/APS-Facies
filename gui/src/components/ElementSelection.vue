@@ -4,7 +4,7 @@
       <v-col>
         <v-expansion-panels v-model="expanded" variant="accordion" multiple>
           <v-expansion-panel value="general" elevation="0">
-            <v-expansion-panel-title class="px-2">
+            <v-expansion-panel-title class="px-2" static>
               <section-title>General</section-title>
             </v-expansion-panel-title>
             <v-expansion-panel-text>
@@ -14,7 +14,6 @@
                   :disabled="!gridModelSelected"
                   disabled-message="Selection of a Facies Realization parameter is not available until a Grid Model is selected"
                 />
-                <model-file-actions />
               </div>
             </v-expansion-panel-text>
           </v-expansion-panel>
@@ -23,7 +22,7 @@
             :disabled="!gridModelSelected"
             elevation="0"
           >
-            <v-expansion-panel-title class="px-2">
+            <v-expansion-panel-title class="px-2" static>
               <section-title>Zones and Regions</section-title>
             </v-expansion-panel-title>
             <v-expansion-panel-text>
@@ -39,7 +38,7 @@
             :disabled="!gridModelSelected"
             elevation="0"
           >
-            <v-expansion-panel-title class="px-2">
+            <v-expansion-panel-title class="px-2" static>
               <section-title>Facies</section-title>
             </v-expansion-panel-title>
             <v-expansion-panel-text>
@@ -73,7 +72,6 @@ import FaciesSelection from '@/components/selection/FaciesSelection.vue'
 import ChooseBlockedWellParameter from '@/components/selection/dropdown/ChooseBlockedWellParameter.vue'
 import ChooseBlockedWellLogParameter from '@/components/selection/dropdown/ChooseBlockedWellLogParameter.vue'
 import ChooseFaciesRealizationParameter from '@/components/selection/dropdown/ChooseFaciesRealizationParameter.vue'
-import ModelFileActions from '@/components/selection/ModelFileActions.vue'
 import SectionTitle from '@/components/baseComponents/headings/SectionTitle.vue'
 
 import { computed } from 'vue'

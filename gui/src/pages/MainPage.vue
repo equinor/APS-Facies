@@ -13,7 +13,7 @@
           <selection />
         </scrollable-area>
       </v-col>
-      <v-col cols="4">
+      <v-col cols="4" class="pt-0">
         <scrollable-area>
           <settings v-if="canSpecifyModelSettings" />
         </scrollable-area>

@@ -1,5 +1,6 @@
 <template>
   <v-toolbar color="#ffffff">
+    <model-file-actions />
     <v-spacer />
     <v-row v-if="isDevelop">
       <load-job />
@@ -15,7 +16,7 @@
         v-tooltip.bottom="
           'Documentation of the APS methodology and user guide for this plug-in.'
         "
-        append-icon="$externalLink"
+        prepend-icon="$externalLink"
         @click="goToHelp"
       >
         Documentation
@@ -24,9 +25,10 @@
       <action-button
         :loading="refreshing"
         :disabled="refreshing"
+        prepend-icon="$refresh"
         @click="refresh"
       >
-        Refresh gathered RMS data
+        Refresh RMS data
       </action-button>
     </div>
     <changelog-dialog ref="changelogDialog" />
@@ -37,6 +39,7 @@
 import ChangelogDialog from '@/components/dialogs/ChangelogDialog.vue'
 import JobSettings from '@/components/dialogs/JobSettings/index.vue'
 import ActionButton from '@/components/baseComponents/ActionButton.vue'
+import ModelFileActions from '@/components/selection/ModelFileActions.vue'
 import ExportState from '@/components/debugging/exportState.vue'
 import LoadJob from '@/components/debugging/LoadJob.vue'
 import RunJob from '@/components/debugging/RunJob.vue'
