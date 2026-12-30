@@ -1,37 +1,32 @@
 <template>
-  <div>
-    Origin
-    <v-row class="fill-height" align="center" justify="center">
-      <v-col :class="coordinateClass">
-        <origin-x
-          :value="value"
-          :origin-type="originType"
-          coordinate-axis="x"
-          @update:error="(e: boolean) => (invalid.x = e)"
+  <div class="d-flex flex-column ga-2">
+    <labeled-field label="Origin type" position="start" fixed-width>
+      <template #default="{ fieldAttrs }">
+        <v-select
+          v-bind="fieldAttrs"
+          v-model="originType"
+          :items="availableOriginTypes"
         />
-      </v-col>
-      <v-col :class="coordinateClass">
-        <origin-y
-          :value="value"
-          :origin-type="originType"
-          coordinate-axis="y"
-          @update:error="(e: boolean) => (invalid.y = e)"
-        />
-      </v-col>
-      <v-col v-if="!isEllipticCone" :class="coordinateClass">
-        <origin-z
-          :value="value"
-          :origin-type="originType"
-          coordinate-axis="z"
-          @update:error="(e: boolean) => (invalid.z = e)"
-        />
-      </v-col>
-    </v-row>
-    <v-select
-      v-model="originType"
-      :items="availableOriginTypes"
-      label="Origin type"
-      variant="underlined"
+      </template>
+    </labeled-field>
+    <origin-x
+      :value="value"
+      :origin-type="originType"
+      coordinate-axis="x"
+      @update:error="(e: boolean) => (invalid.x = e)"
+    />
+    <origin-y
+      :value="value"
+      :origin-type="originType"
+      coordinate-axis="y"
+      @update:error="(e: boolean) => (invalid.y = e)"
+    />
+    <origin-z
+      v-if="!isEllipticCone"
+      :value="value"
+      :origin-type="originType"
+      coordinate-axis="z"
+      @update:error="(e: boolean) => (invalid.z = e)"
     />
   </div>
 </template>
@@ -40,14 +35,13 @@
 import type { GaussianRandomField } from '@/utils/domain'
 import type { OriginType } from '@/utils/domain/gaussianRandomField/trend'
 import OriginCoordinate from './Coordinate.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { useConstantsOptionsOriginStore } from '@/stores/constants/options'
 
 const OriginX = OriginCoordinate
 const OriginY = OriginCoordinate
 const OriginZ = OriginCoordinate
-
-const coordinateClass = 'pa-1 pt-2'
 
 interface Invalid {
   x: boolean

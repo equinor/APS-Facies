@@ -24,7 +24,14 @@ import type {
   PlotData,
   Shape,
 } from 'plotly.js-dist-min'
-import { ref, computed, onBeforeUnmount, onMounted, onBeforeMount } from 'vue'
+import {
+  ref,
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onBeforeMount,
+  watch,
+} from 'vue'
 import PlotlyPlot from './PlotlyPlot.vue'
 
 type Size = {
@@ -193,4 +200,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
 })
+
+// Also resize when the parent changes the size, not only the window
+watch(() => [props.width, props.height], resize)
 </script>

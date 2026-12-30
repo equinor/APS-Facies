@@ -50,11 +50,12 @@ function makeCustomIcons(): Partial<IconAliases> {
     observedNegated: 'far fa-eye-slash',
     openFolder: 'far fa-folder-open',
     paste: 'fas fa-paste',
-    random: 'fas fa-dice',
+    random: 'fas fa-dice-five',
     refresh: 'fas fa-sync-alt',
     remove: 'far fa-trash-alt',
+    rerun: 'fas fa-redo-alt',
     search: 'fas fa-search',
-    settings: 'fas fa-cogs',
+    settings: 'fas fa-cog',
     up: 'fas fa-arrow-up',
   }
   for (const iconKey of Object.keys(customIcons)) {

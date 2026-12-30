@@ -1,10 +1,9 @@
 <template>
-  <numeric-field
+  <labeled-numeric-field
     v-model="propertyValue"
     :value-type="valueType"
     :label="label"
     :unit="unit"
-    :fmu-updatable="fmuUpdatable"
     :strictly-greater="strictlyGreater"
     :allow-negative="allowNegative"
     :ranges="ranges"
@@ -23,7 +22,7 @@ import type { MaybeFmuUpdatable } from '@/utils/domain/bases/fmuUpdatable'
 import type Trend from '@/utils/domain/gaussianRandomField/trend'
 import type Variogram from '@/utils/domain/gaussianRandomField/variogram'
 
-import NumericField from '@/components/selection/NumericField.vue'
+import LabeledNumericField from '@/components/selection/LabeledNumericField.vue'
 
 import { hasOwnProperty } from '@/utils/helpers'
 import { computed } from 'vue'
@@ -107,8 +106,4 @@ const propertyValue = computed<MaybeFmuUpdatable | null>({
       value,
     ),
 })
-
-const fmuUpdatable = computed(() =>
-  hasOwnProperty(propertyValue.value, 'updatable'),
-)
 </script>
