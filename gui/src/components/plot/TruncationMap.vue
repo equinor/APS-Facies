@@ -1,13 +1,17 @@
 <template>
-  <v-row class="ma-0 pa-0 shrink" align="center" justify="center">
-    <static-plot
-      :data-definition="data.polygons"
-      :annotations="data.annotations"
-      :expand="expand"
-      :disabled="disabled"
-      svg
-    />
-  </v-row>
+  <div>
+    <plot-frame v-if="data.polygons.length > 0" v-slot="{ width, height }">
+      <static-plot
+        :data-definition="data.polygons"
+        :annotations="labels(width)"
+        :disabled="!!problem"
+        :width="width"
+        :height="height"
+        svg
+      />
+    </plot-frame>
+    <p v-if="problem" class="pt-2 text-caption">{{ problem }}</p>
+  </div>
 </template>
 
 <script
@@ -22,6 +26,9 @@
 >
 import rms from '@/api/rms'
 
+import type { Annotations } from 'plotly.js-dist-min'
+
+import PlotFrame from '@/components/plot/PlotFrame.vue'
 import StaticPlot from '@/components/plot/StaticPlot.vue'
 
 import { makeTruncationRuleSpecification } from '@/utils'
@@ -34,14 +41,13 @@ import type {
   PolygonSerialization,
   PolygonSpecification,
 } from '@/utils/domain/polygon/base'
+import { useFaciesStore } from '@/stores/facies'
 import { useGlobalFaciesStore } from '@/stores/facies/global'
 import { useTruncationRuleStore } from '@/stores/truncation-rules'
+import { ruleProblem } from '@/stores/truncation-rules/utils'
 
-type Props = {
-  value: RULE
-  expand?: boolean
-}
-const props = withDefaults(defineProps<Props>(), { expand: false })
+const props = defineProps<{ value: RULE }>()
+const faciesStore = useFaciesStore()
 const faciesGlobalStore = useGlobalFaciesStore()
 const ruleStore = useTruncationRuleStore()
 
@@ -49,7 +55,19 @@ const data = ref<PlotSpecification>({
   polygons: [],
   annotations: [],
 })
-const disabled = ref(false)
+// Why the map is missing or dimmed, if it is
+const problem = ref<string | undefined>(undefined)
+
+// Plotly sizes text in pixels, so the facies names are scaled with the map
+const labelSizeToWidth = 0.06
+
+function labels(width: number): Partial<Annotations>[] {
+  const size = Math.round(width * labelSizeToWidth)
+  return data.value.annotations.map((annotation) => ({
+    ...annotation,
+    font: { ...annotation.font, family: 'Roboto', size },
+  }))
+}
 
 watch(
   [
@@ -58,19 +76,15 @@ watch(
     () => props.value.facies,
     () =>
       props.value.polygons.map((polygon) => polygon.facies?.previewProbability),
+    () => faciesStore.selected,
   ],
   async () => {
-    if (ruleStore.ready(props.value)) {
-      disabled.value = false
-      data.value = plotify(
-        await rms.truncationPolygons(
-          makeTruncationRuleSpecification(props.value),
-        ),
-        faciesGlobalStore.selected,
-      )
-    } else {
-      disabled.value = true
-    }
+    problem.value = ruleProblem(props.value)
+    if (!ruleStore.ready(props.value)) return
+    data.value = plotify(
+      await rms.truncationPolygons(makeTruncationRuleSpecification(props.value)),
+      faciesGlobalStore.selected,
+    )
   },
   {
     deep: true,

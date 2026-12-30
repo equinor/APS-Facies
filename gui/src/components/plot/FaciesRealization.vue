@@ -1,12 +1,13 @@
 <template>
-  <v-row class="ma-0 pa-0 shrink" align="center" justify="center">
+  <plot-frame v-slot="{ width, height }" :data="value.realization">
     <static-plot
       v-tooltip.bottom="errorMessage"
       :data-definition="dataDefinition"
       :disabled="_disabled"
-      :expand="expand"
+      :width="width"
+      :height="height"
     />
-  </v-row>
+  </plot-frame>
 </template>
 
 <script
@@ -23,6 +24,7 @@ import type { PlotData } from 'plotly.js-dist-min'
 
 import type { GlobalFacies, Polygon } from '@/utils/domain'
 
+import PlotFrame from '@/components/plot/PlotFrame.vue'
 import StaticPlot from '@/components/plot/StaticPlot.vue'
 import { computed } from 'vue'
 import type { TruncationRule } from '@/utils/domain/truncationRule'
@@ -37,20 +39,12 @@ function filterOnCode(data: number[][] | null, code: number): (1 | null)[][] {
   return data.map((arr) => arr.map((val) => (val === code ? 1 : null)))
 }
 
-type Props = {
-  value: RULE
-  expand?: boolean
-  disabled?: boolean
-}
-const props = withDefaults(defineProps<Props>(), {
-  expand: false,
-  disabled: false,
-})
+const props = defineProps<{ value: RULE }>()
 const faciesGlobalStore = useGlobalFaciesStore()
 
 const faciesTable = computed<GlobalFacies[]>(() => faciesGlobalStore.selected)
 
-const _disabled = computed(() => props.disabled || !props.value.isRepresentative)
+const _disabled = computed(() => !props.value.isRepresentative)
 
 const errorMessage = computed(() =>
   _disabled.value

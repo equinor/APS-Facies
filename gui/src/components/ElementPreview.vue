@@ -1,63 +1,73 @@
 <template>
-  <v-container fluid>
-    <v-row align="center" justify="center">
-      <section-title>Preview</section-title>
-      <preview-header v-if="rule" :value="rule" />
-    </v-row>
-    <v-row>
-      <v-expansion-panels v-model="expanded" variant="accordion" multiple>
-        <v-expansion-panel
-          v-tooltip.bottom="truncationRuleError"
-          :disabled="!hasTruncationRule"
-          value="truncationRuleMap"
-          elevation="0"
-        >
-          <template #title>
-            <h3>Truncation rule</h3>
-          </template>
-          <template #text>
-            <v-col class="justify-center align-center">
-              <truncation-map v-if="!!rule" :value="rule" />
-            </v-col>
-          </template>
-        </v-expansion-panel>
-        <v-expansion-panel
-          v-tooltip.bottom="realizationError"
-          :disabled="!hasRealization"
-          value="truncationRuleRealization"
-          elevation="0"
-        >
-          <template #title>
-            <h3>Realization</h3>
-          </template>
-          <template #text>
-            <facies-realization v-if="rule" :value="rule" />
-          </template>
-        </v-expansion-panel>
-        <v-expansion-panel value="gaussianRandomFields" elevation="0">
-          <template #title>
-            <h3>Transformed Gaussian Random Fields</h3>
-          </template>
-          <template #text>
-            <gaussian-plots :value="fields" />
-          </template>
-        </v-expansion-panel>
-        <v-expansion-panel
-          v-tooltip.bottom="crossPlotErrors"
-          :disabled="!hasEnoughFieldsForCrossPlot"
-          value="crossPlots"
-          elevation="0"
-        >
-          <template #title>
-            <h3>Cross plots</h3>
-          </template>
-          <template #text>
-            <cross-plots :value="fields" />
-          </template>
-        </v-expansion-panel>
-      </v-expansion-panels>
-    </v-row>
-  </v-container>
+  <section aria-label="Preview">
+    <header class="column-header pa-2">
+      <preview-header :value="rule" />
+    </header>
+    <v-expansion-panels v-model="expanded" variant="accordion" multiple>
+      <v-expansion-panel
+        value="truncationRuleMap"
+        :disabled="!hasTruncationRule"
+        elevation="0"
+      >
+        <v-expansion-panel-title class="px-2">
+          <section-title>Truncation Rule</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <div class="px-2 pb-2">
+            <div class="mx-auto" :style="plotStyle">
+              <truncation-map v-if="rule" :value="rule" />
+            </div>
+          </div>
+        </v-expansion-panel-text>
+        <p v-if="!hasTruncationRule" class="px-2 pb-3 text-caption">
+          No truncation rule has been specified
+        </p>
+      </v-expansion-panel>
+      <v-expansion-panel
+        value="truncationRuleRealization"
+        :disabled="!hasRealization"
+        elevation="0"
+      >
+        <v-expansion-panel-title class="px-2">
+          <section-title>Realization</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <div class="px-2 pb-2">
+            <div class="mx-auto" :style="plotStyle">
+              <facies-realization v-if="rule" :value="rule" />
+            </div>
+          </div>
+        </v-expansion-panel-text>
+        <p v-if="!hasRealization" class="px-2 pb-3 text-caption">
+          The realization has not been simulated
+        </p>
+      </v-expansion-panel>
+      <v-expansion-panel value="gaussianRandomFields" elevation="0">
+        <v-expansion-panel-title class="px-2">
+          <section-title>Transformed Gaussian Random Fields</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <gaussian-plots :value="fields" />
+        </v-expansion-panel-text>
+      </v-expansion-panel>
+      <v-expansion-panel
+        value="crossPlots"
+        :disabled="!hasEnoughFieldsForCrossPlot"
+        elevation="0"
+      >
+        <v-expansion-panel-title class="px-2">
+          <section-title>Cross Plots</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <cross-plots :value="fields" />
+        </v-expansion-panel-text>
+        <p v-if="!hasEnoughFieldsForCrossPlot" class="px-2 pb-3 text-caption">
+          There must be at least two Gaussian Fields before their cross variance
+          plot can be made
+        </p>
+      </v-expansion-panel>
+    </v-expansion-panels>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -68,6 +78,11 @@ import GaussianPlots from '@/components/plot/GaussianPlot/multiple.vue'
 import PreviewHeader from '@/components/visualization/preview/header.vue'
 import CrossPlots from '@/components/plot/CrossPlot/multiple.vue'
 import type { GaussianRandomField } from '@/utils/domain'
+import {
+  heightToWidth,
+  simulatedHeightToWidth,
+  usePreviewPlotWidth,
+} from '@/components/plot/preview'
 import { computed, watch } from 'vue'
 import { usePanelStore } from '@/stores/panels'
 import { useGaussianRandomFieldStore } from '@/stores/gaussian-random-fields'
@@ -77,6 +92,8 @@ const fieldStore = useGaussianRandomFieldStore()
 const ruleStore = useTruncationRuleStore()
 
 const panelStore = usePanelStore()
+
+const previewPlotWidth = usePreviewPlotWidth()
 
 const expanded = computed({
   get: () => panelStore.getOpen('preview'),
@@ -93,6 +110,23 @@ const rule = computed(() => {
   return ruleStore.current
 })
 
+// So the truncation map matches the realization and fields, even before they
+// are simulated
+function gridHeightToWidth(): number {
+  const field = fields.value[0]
+  const data = rule.value?.realization ?? field?.simulation
+  if (data) return heightToWidth(data)
+  if (!field) return 1
+  return simulatedHeightToWidth(
+    fieldStore.simulationSettings(field).gridSize,
+    field.settings.crossSection.type,
+  )
+}
+
+const plotStyle = computed(() => ({
+  maxWidth: `${previewPlotWidth(gridHeightToWidth())}px`,
+}))
+
 const hasTruncationRule = computed<boolean>(() => {
   return !!rule.value
 })
@@ -103,24 +137,6 @@ const hasRealization = computed<boolean>(() => {
 
 const hasEnoughFieldsForCrossPlot = computed<boolean>(() => {
   return fields.value.length >= 2
-})
-
-const truncationRuleError = computed<string | undefined>(() => {
-  return !hasTruncationRule.value
-    ? 'No truncation rule has been specified'
-    : undefined
-})
-
-const realizationError = computed<string | undefined>(() => {
-  return truncationRuleError.value || !hasRealization.value
-    ? 'The realization has not been simulated'
-    : undefined
-})
-
-const crossPlotErrors = computed<string | undefined>(() => {
-  return !hasEnoughFieldsForCrossPlot.value
-    ? 'There must be at least two Gaussian Fields before their cross variance plot can be made'
-    : undefined
 })
 
 watch(

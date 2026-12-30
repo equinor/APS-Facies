@@ -144,6 +144,18 @@ export function usesAllFacies<
   )
 }
 
+// Why the truncation map cannot be drawn, if it cannot
+export function ruleProblem<
+  T extends Polygon,
+  S extends PolygonSerialization,
+  P extends PolygonSpecification,
+  RULE extends TruncationRule<T, S, P>,
+>(rule: RULE): string | undefined {
+  if (!usesAllFacies(rule)) return 'More facies are selected, than are used'
+  if (!rule.ready) return rule.errorMessage
+  return undefined
+}
+
 type RealizedPolygon =
   | BayfillPolygon
   | NonCubicPolygon

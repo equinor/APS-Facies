@@ -11,6 +11,15 @@ $font-family: 'Roboto', 'Avenir', Helvetica, Arial, sans-serif;
   padding: 0;
 }
 
+// Sticky header of the settings and preview columns
+.column-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgb(var(--v-theme-surface));
+  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
 // Numbers are easier to compare when their digits line up
 .numeric-field input {
   text-align: end;

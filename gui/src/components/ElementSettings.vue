@@ -1,8 +1,6 @@
 <template>
   <div>
-    <header
-      class="settings-header position-sticky top-0 bg-surface d-flex align-center pa-2"
-    >
+    <header class="column-header d-flex align-center pa-2">
       <section-title>{{ title }}</section-title>
     </header>
     <v-expansion-panels v-model="expanded" variant="accordion" multiple>
@@ -154,10 +152,3 @@ watch(
   { immediate: true },
 )
 </script>
-
-<style lang="scss" scoped>
-.settings-header {
-  z-index: 2;
-  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-</style>

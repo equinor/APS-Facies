@@ -1,26 +1,26 @@
 <template>
-  <v-container class="text-center column wrap align">
-    <v-row>
-      <v-col cols="12">
+  <div class="d-flex flex-column ga-3 px-2 pb-2">
+    <labeled-field label="Gaussian Fields to be used">
+      <template #default="{ fieldAttrs }">
         <v-select
+          v-bind="fieldAttrs"
           v-model="selected"
           :items="available"
-          label="Gaussian Fields to be used"
           multiple
-          variant="underlined"
         />
-      </v-col>
-    </v-row>
-    <v-row align="center" justify="space-around">
-      <v-col v-for="([field, other], index) in combinations" :key="index">
+      </template>
+    </labeled-field>
+    <div class="d-flex flex-wrap justify-space-around">
+      <template v-for="([field, other], index) in combinations" :key="index">
         <cross-plot
           v-if="field.simulated && other.simulated"
+          class="ma-2"
           :value="[field, other]"
         />
-        <v-progress-circular v-else :size="70" indeterminate />
-      </v-col>
-    </v-row>
-  </v-container>
+        <v-progress-circular v-else class="ma-2" :size="70" indeterminate />
+      </template>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -28,6 +28,7 @@ import type { GaussianRandomField } from '@/utils/domain'
 import type { ID } from '@/utils/domain/types'
 
 import CrossPlot from './index.vue'
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
 import { useGaussianRandomFieldStore } from '@/stores/gaussian-random-fields'
 import { ref, computed, watch, onBeforeMount } from 'vue'
 import type { ListItem } from '@/utils/typing'

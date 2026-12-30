@@ -1,12 +1,14 @@
 <template>
   <div>
     <div ref="preview" class="px-3 pt-2 d-flex flex-column align-center">
-      <template v-if="previewSize.width > 0">
-        <gaussian-plot :value="value" :size="previewSize" />
+      <template v-if="previewWidth > 0">
+        <div :style="{ width: `${previewWidth}px` }">
+          <gaussian-plot :value="value" />
+        </div>
         <horizontal-color-scale
           v-if="value.simulated"
           class="mt-2"
-          :width="previewSize.width"
+          :width="previewWidth"
         />
       </template>
     </div>
@@ -95,6 +97,7 @@ import SubsectionTitle from '@/components/baseComponents/headings/SubsectionTitl
 import ItemSelection from '@/components/selection/dropdown/ItemSelection.vue'
 import GaussianPlot from '@/components/plot/GaussianPlot/index.vue'
 import HorizontalColorScale from '@/components/plot/HorizontalColorScale.vue'
+import { heightToWidth } from '@/components/plot/preview'
 import TrendSpecification from '@/components/specification/Trend/index.vue'
 import RangeSpecification from '@/components/specification/GaussianRandomField/Range.vue'
 import AnisotropyDirection from '@/components/specification/GaussianRandomField/AnisotropyDirection.vue'
@@ -128,15 +131,16 @@ const actionDefaults = {
 // The preview is centered in the card, in the proportions of the grid
 const PREVIEW_MAX = { width: 200, height: 300 }
 const preview = ref<HTMLElement | null>(null)
-const { width: previewWidth } = useElementSize(preview)
-const previewSize = computed(() => {
-  const maxWidth = Math.min(Math.floor(previewWidth.value), PREVIEW_MAX.width)
-  const rows = props.value.simulation?.length ?? 0
-  const columns = props.value.simulation?.[0]?.length ?? 0
-  const aspect = rows > 0 && columns > 0 ? rows / columns : 1
-  const width = Math.floor(Math.min(maxWidth, PREVIEW_MAX.height / aspect))
-  return { width, height: Math.round(width * aspect) }
-})
+const { width: availableWidth } = useElementSize(preview)
+const previewWidth = computed(() =>
+  Math.floor(
+    Math.min(
+      availableWidth.value,
+      PREVIEW_MAX.width,
+      PREVIEW_MAX.height / heightToWidth(props.value.simulation),
+    ),
+  ),
+)
 
 const waitingForSimulation = ref(false)
 const visualisationSettingsDialog = ref<InstanceType<
