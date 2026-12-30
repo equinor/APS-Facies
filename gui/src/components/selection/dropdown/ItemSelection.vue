@@ -2,9 +2,7 @@
   <v-select
     :model-value="props.modelValue"
     :items="items"
-    :label="label"
     :error-messages="errors"
-    variant="underlined"
     @blur="v.$touch()"
     @update:model-value="(e: T) => $emit('update:model-value', e)"
   />
@@ -20,9 +18,8 @@ type Props = {
   modelValue: T
   items: T[]
   constraints: { required: boolean }
-  label?: string
 }
-const props = withDefaults(defineProps<Props>(), { label: '' })
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   (event: 'update:model-value', value: T): void

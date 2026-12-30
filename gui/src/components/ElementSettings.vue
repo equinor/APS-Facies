@@ -57,7 +57,14 @@
           {{ overlayHint }}
         </p>
       </v-expansion-panel>
-      <gaussian-random-fields />
+      <v-expansion-panel value="gaussianRandomFields" elevation="0">
+        <v-expansion-panel-title class="px-2">
+          <section-title>Gaussian Random Fields (GRF)</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <gaussian-random-fields />
+        </v-expansion-panel-text>
+      </v-expansion-panel>
     </v-expansion-panels>
   </div>
 </template>

@@ -16,7 +16,6 @@
     "
     :data-definition="dataDefinition"
     :disabled="_disabled"
-    :expand="expand"
     :width="size.width"
     :height="size.height"
   />
@@ -40,13 +39,11 @@ type Props = {
   value: GaussianRandomField
   showScale?: boolean
   colorScale?: ColorScale
-  expand?: boolean
   size?: { width: number; height: number }
   disabled?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
   showScale: false,
-  expand: false,
   size: () => DEFAULT_SIZE,
   disabled: false,
   colorScale: undefined,
@@ -68,6 +65,9 @@ const dataDefinition = computed<Partial<PlotData>[]>(() => [
     zsmooth: 'best',
     type: 'heatmap',
     hoverinfo: 'none',
+    // Fixed range, so the colors match the color scales (0 to 1)
+    zmin: 0,
+    zmax: 1,
     colorscale: colorMapping.value,
     showscale: props.showScale,
   },

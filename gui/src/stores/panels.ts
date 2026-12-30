@@ -1,6 +1,5 @@
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { computed, reactive } from 'vue'
-import { isArray } from 'lodash'
 
 type PanelStructure = {
   selection: {
@@ -19,7 +18,6 @@ type PanelStructure = {
     truncationRule: boolean
     overlayFacies: boolean
     gaussianRandomFields: boolean
-    individualGaussianRandomFields: number[]
   }
 }
 
@@ -41,7 +39,6 @@ export const usePanelStore = defineStore('panels', () => {
       truncationRule: false,
       overlayFacies: false,
       gaussianRandomFields: false,
-      individualGaussianRandomFields: [],
     },
   })
 
@@ -57,13 +54,12 @@ export const usePanelStore = defineStore('panels', () => {
     panels.settings.truncationRule = false
     panels.settings.overlayFacies = false
     panels.settings.gaussianRandomFields = false
-    panels.settings.individualGaussianRandomFields = []
   }
 
   function set<
     K1 extends string & keyof PanelStructure,
     K2 extends string & keyof PanelStructure[K1],
-  >(sectionName: K1, panelName: K2 | undefined, open: number[] | boolean) {
+  >(sectionName: K1, panelName: K2 | undefined, open: boolean) {
     if (!panelName) {
       for (const panelName in panels[sectionName]) {
         set(sectionName, panelName, open)
@@ -78,14 +74,7 @@ export const usePanelStore = defineStore('panels', () => {
           panel,
         })
       }
-      if (
-        sectionName === 'settings' &&
-        panelName === 'individualGaussianRandomFields'
-      ) {
-        if (!isArray(open))
-          throw new Error('individual gaussian fields expects a list of numbers')
-      }
-      // @ts-expect-error We check the types are consistent above
+      // @ts-expect-error Every panel is a boolean
       panels[sectionName][panelName] = open
     }
   }
@@ -105,26 +94,30 @@ export const usePanelStore = defineStore('panels', () => {
   const getOpen = computed(() => {
     return (sectionName: keyof PanelStructure) =>
       Object.entries(panels[sectionName])
-        .filter(([, /* name */ panel]) =>
-          typeof panel === 'boolean' ? panel : Object.values(panel).length > 0,
-        )
-        .map(([name /*, panel */]) => name)
+        .filter(([, open]) => open)
+        .map(([name]) => name)
   })
   function setOpen<
     S extends string & keyof PanelStructure,
     P extends string & keyof PanelStructure[S],
   >(sectionName: S, openPanels: string[]) {
     for (const panelName of Object.keys(panels[sectionName])) {
-      // This one is special
-      if (panelName === 'individualGaussianRandomFields') continue
       set(sectionName, panelName as P, openPanels.includes(panelName))
     }
   }
 
   function populate(panelSerialization: PanelStoreSerialization) {
     for (const sectionName of Object.keys(panels) as (keyof PanelStructure)[]) {
-      const section = panelSerialization[sectionName]
-      if (section) Object.assign(panels[sectionName], section)
+      const section: Partial<Record<string, unknown>> | undefined =
+        panelSerialization[sectionName]
+      if (!section) continue
+      const current: Record<string, boolean> = panels[sectionName]
+      // Saved states may hold panels that no longer exist, such as
+      // 'individualGaussianRandomFields'
+      for (const panelName of Object.keys(current)) {
+        const open = section[panelName]
+        if (typeof open === 'boolean') current[panelName] = open
+      }
     }
   }
 
