@@ -2,8 +2,9 @@
   <v-text-field
     v-model="fieldName"
     :error-messages="errors"
-    variant="underlined"
-    @click.stop
+    variant="plain"
+    placeholder="Name"
+    class="field-name text-subtitle-2 font-weight-bold"
     @update:model-value="v.fieldName.$touch()"
     @blur="v.fieldName.$touch()"
   />
@@ -61,3 +62,19 @@ onMounted(() => {
   fieldName.value = name.value
 })
 </script>
+
+<style lang="scss" scoped>
+// Reads as a title, but reveals that it can be edited when hovered or focused
+.field-name :deep(.v-field) {
+  --v-field-padding-start: 8px;
+  --v-field-padding-end: 8px;
+  // Vuetify sets the size of a field itself, ignoring 'text-subtitle-2'
+  font-size: inherit;
+  transition: background-color 0.2s;
+}
+
+.field-name:hover :deep(.v-field),
+.field-name:focus-within :deep(.v-field) {
+  background-color: rgba(var(--v-theme-on-surface), var(--v-hover-opacity));
+}
+</style>

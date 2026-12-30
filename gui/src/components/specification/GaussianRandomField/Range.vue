@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="d-flex flex-column ga-2">
     <main-range
       :value="value"
       :property-type="propertyType"

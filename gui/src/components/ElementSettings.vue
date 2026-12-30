@@ -1,8 +1,6 @@
 <template>
   <div>
-    <header
-      class="settings-header position-sticky top-0 bg-surface d-flex align-center pa-2"
-    >
+    <header class="column-header d-flex align-center pa-2">
       <section-title>{{ title }}</section-title>
     </header>
     <v-expansion-panels v-model="expanded" variant="accordion" multiple>
@@ -57,7 +55,14 @@
           {{ overlayHint }}
         </p>
       </v-expansion-panel>
-      <gaussian-random-fields />
+      <v-expansion-panel value="gaussianRandomFields" elevation="0">
+        <v-expansion-panel-title class="px-2">
+          <section-title>Gaussian Random Fields (GRF)</section-title>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <gaussian-random-fields />
+        </v-expansion-panel-text>
+      </v-expansion-panel>
     </v-expansion-panels>
   </div>
 </template>
@@ -147,10 +152,3 @@ watch(
   { immediate: true },
 )
 </script>
-
-<style lang="scss" scoped>
-.settings-header {
-  z-index: 2;
-  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-</style>

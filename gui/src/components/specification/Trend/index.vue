@@ -1,94 +1,107 @@
 <template>
-  <v-col cols="12">
-    <h4>Trend</h4>
-    <v-row>
-      <v-col cols="6">
-        <v-checkbox v-model="useTrend" label="Apply trend to field" />
-      </v-col>
-      <v-spacer />
-      <v-col cols="6">
-        <relative-standard-deviation
-          v-if="useTrend"
-          :value="value"
-          @update:error="(e: boolean) => (invalid.relativeStdDev = e)"
-        />
-      </v-col>
-    </v-row>
-    <v-col v-if="useTrend">
-      <v-row class="fill-height" align="center" justify="center" no-gutters>
-        <v-col cols="6">
+  <section class="d-flex flex-column ga-2">
+    <subsection-title>Trend</subsection-title>
+    <v-checkbox
+      v-model="useTrend"
+      label="Apply trend to field"
+      density="compact"
+      hide-details
+    />
+    <template v-if="useTrend">
+      <labeled-field label="Trend type" position="start" fixed-width>
+        <template #default="{ fieldAttrs }">
           <item-selection
+            v-bind="fieldAttrs"
             v-model="trendType"
             :items="availableTrends"
             :constraints="{ required: true }"
-            label="Trend type"
             @update:error="(e: boolean) => (invalid.type = e)"
           />
-          <div v-if="hasLinearProperties">
-            <depositional-azimuth-angle
-              :value="value"
-              @update:error="(e: boolean) => (invalid.azimuth = e)"
-            />
-            <stacking-angle-specification
-              :value="value"
-              @update:error="(e: boolean) => (invalid.stacking = e)"
-            />
-          </div>
-          <migration-angle
-            v-if="hasHyperbolicProperties"
-            :value="value"
-            @update:error="(e: boolean) => (invalid.migration = e)"
-          />
-        </v-col>
-        <v-spacer />
-        <v-col cols="5">
+        </template>
+      </labeled-field>
+      <template v-if="hasLinearProperties">
+        <depositional-azimuth-angle
+          :value="value"
+          @update:error="(e: boolean) => (invalid.azimuth = e)"
+        />
+        <stacking-angle-specification
+          :value="value"
+          @update:error="(e: boolean) => (invalid.stacking = e)"
+        />
+      </template>
+      <migration-angle
+        v-if="hasHyperbolicProperties"
+        :value="value"
+        @update:error="(e: boolean) => (invalid.migration = e)"
+      />
+      <template v-if="hasEllipticProperties">
+        <curvature-specification
+          :value="value"
+          @update:error="(e: boolean) => (invalid.curvature = e)"
+        />
+        <origin-specification
+          :value="value"
+          @update:error="(e: boolean) => (invalid.origin = e)"
+        />
+      </template>
+      <relative-size-of-ellipse
+        v-if="hasEllipticConeProperties"
+        :value="value"
+        @update:error="(e: boolean) => (invalid.relativeEllipseSize = e)"
+      />
+      <labeled-field
+        v-if="isRmsParameter"
+        label="Trend parameter"
+        position="start"
+        fixed-width
+      >
+        <template #default="{ fieldAttrs }">
           <v-select
-            v-if="isRmsParameter"
+            v-bind="fieldAttrs"
             v-model="trendParameter"
             :items="availableRmsTrendParameters"
-            label="Trend parameter"
-            variant="underlined"
           />
-          <v-select
-            v-if="isRmsTrendMap"
-            v-model="trendMapZone"
-            v-tooltip="'Select zone name from Zones folder for maps'"
-            :items="availableRmsTrendZones"
-            label="Zone name"
-            variant="underlined"
-          />
-          <v-select
-            v-if="isRmsTrendMap"
-            v-model="trendMapName"
-            v-tooltip="
-              'Select surface with 2D trend corresponding to selected zone'
-            "
-            :items="availableRmsTrendMaps"
-            :disabled="!hasDefinedRmsTrendZone"
-            label="Trend map"
-            variant="underlined"
-          />
-          <div v-if="hasEllipticProperties">
-            <curvature-specification
-              :value="value"
-              @update:error="(e: boolean) => (invalid.curvature = e)"
+        </template>
+      </labeled-field>
+      <template v-if="isRmsTrendMap">
+        <labeled-field
+          v-tooltip.bottom="'Select zone name from Zones folder for maps'"
+          label="Zone name"
+          position="start"
+          fixed-width
+        >
+          <template #default="{ fieldAttrs }">
+            <v-select
+              v-bind="fieldAttrs"
+              v-model="trendMapZone"
+              :items="availableRmsTrendZones"
             />
-            <origin-specification
-              :value="value"
-              @update:error="(e: boolean) => (invalid.origin = e)"
+          </template>
+        </labeled-field>
+        <labeled-field
+          v-tooltip.bottom="
+            'Select surface with 2D trend corresponding to selected zone'
+          "
+          label="Trend map"
+          position="start"
+          fixed-width
+        >
+          <template #default="{ fieldAttrs }">
+            <v-select
+              v-bind="fieldAttrs"
+              v-model="trendMapName"
+              :items="availableRmsTrendMaps"
+              :disabled="!hasDefinedRmsTrendZone"
             />
-          </div>
-          <v-col>
-            <relative-size-of-ellipse
-              v-if="hasEllipticConeProperties"
-              :value="value"
-              @update:error="(e: boolean) => (invalid.relativeEllipseSize = e)"
-            />
-          </v-col>
-        </v-col>
-      </v-row>
-    </v-col>
-  </v-col>
+          </template>
+        </labeled-field>
+      </template>
+      <relative-standard-deviation
+        :value="value"
+        @update:error="(e: boolean) => (invalid.relativeStdDev = e)"
+      />
+    </template>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -97,6 +110,8 @@ import type { TrendType } from '@/utils/domain/gaussianRandomField/trend'
 
 import { notEmpty } from '@/utils'
 
+import LabeledField from '@/components/baseComponents/LabeledField.vue'
+import SubsectionTitle from '@/components/baseComponents/headings/SubsectionTitle.vue'
 import ItemSelection from '@/components/selection/dropdown/ItemSelection.vue'
 import OriginSpecification from '@/components/specification/Trend/Origin/index.vue'
 import {

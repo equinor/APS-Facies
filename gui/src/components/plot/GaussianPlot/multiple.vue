@@ -1,58 +1,51 @@
 <template>
-  <v-container class="text-center ma-0 pa-0" fluid>
-    <v-row class="xs12 pa-0 ma-0">
-      <v-row align="center" justify="center">
-        <v-col
-          v-for="field in value"
-          :key="field.id"
-          :ref="`v-flex:${field.id}`"
-          class="shrink"
-        >
-          <h5>{{ field.name }}</h5>
-          <gaussian-plot
-            v-if="field.simulated"
-            pa-0
-            ma-0
-            :value="field"
-            :size="size"
+  <div class="px-2 pb-2">
+    <template v-for="(field, index) in value" :key="field.id">
+      <v-divider v-if="index > 0" class="my-3" />
+      <section class="d-flex flex-column ga-2">
+        <subsection-title>{{ field.name }}</subsection-title>
+        <template v-if="field.simulated">
+          <div
+            class="align-self-center w-100"
+            :style="{
+              maxWidth: `${previewPlotWidth(heightToWidth(field.simulation))}px`,
+            }"
+          >
+            <gaussian-plot :value="field" />
+          </div>
+          <horizontal-color-scale
+            class="align-self-center"
+            :width="COLOR_SCALE_WIDTH"
           />
-          <v-progress-circular v-else :size="70" indeterminate />
-        </v-col>
-        <v-col cols="2" align-self="end">
-          <color-scale v-if="someSimulated" />
-        </v-col>
-      </v-row>
-    </v-row>
-  </v-container>
+        </template>
+        <v-progress-circular
+          v-else
+          class="align-self-center"
+          :size="70"
+          indeterminate
+        />
+      </section>
+    </template>
+  </div>
 </template>
 
 <script setup lang="ts">
 import GaussianPlot from './index.vue'
-import ColorScale from '@/components/plot/ColorScale.vue'
+import HorizontalColorScale from '@/components/plot/HorizontalColorScale.vue'
+import SubsectionTitle from '@/components/baseComponents/headings/SubsectionTitle.vue'
 import type { GaussianRandomField } from '@/utils/domain'
-import { DEFAULT_SIZE } from '@/config'
-import { ref, computed, watch, onMounted } from 'vue'
+import { heightToWidth, usePreviewPlotWidth } from '@/components/plot/preview'
+import { watch, onMounted } from 'vue'
 import { usePanelStore } from '@/stores/panels'
 import { useGaussianRandomFieldStore } from '@/stores/gaussian-random-fields'
 
-interface Size {
-  max?: {
-    width: number
-    height: number
-  }
-  width: number
-  height: number
-}
+const COLOR_SCALE_WIDTH = 150
+const previewPlotWidth = usePreviewPlotWidth()
 
 const props = defineProps<{ value: GaussianRandomField[] }>()
 
 const panelStore = usePanelStore()
 const fieldStore = useGaussianRandomFieldStore()
-
-const size = ref<Size>(DEFAULT_SIZE)
-const someSimulated = computed(() =>
-  props.value.some((field) => field.simulated),
-)
 
 onMounted(async () => {
   await Promise.all(
